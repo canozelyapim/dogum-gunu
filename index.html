@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doğum Gününüz Kutlu Olsun Ceyda Hanım</title>
+<meta name="claude:search" content="Bir doğum günü sürpriz sayfası. Karşılama ekranına dokununca, mavi bir kelebeğin uçup pembe ambalajlı zambak ve gül buketini oluşturduğu bir video müzik kutusu melodisiyle oynar. Video bitince kutlama mesajı ve tekrar izle düğmesi çıkar. Animasyonlu dijital doğum günü kartı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pink:#f5a8c5;--ink:#fbeef3;--mut:#dcbcca;--line:rgba(245,168,197,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 38%,#2b0e1f 0%,#13060e 48%,#050205 100%);color:var(--ink);font:17px/1.55 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.hrt{display:inline-block;width:.46em;height:.46em;fill:#ff5d8f;vertical-align:.06em;margin-left:.08em;filter:drop-shadow(0 0 10px rgba(255,80,130,.75));animation:beat 1.3s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}}
+
+/* video sahnesi: yalnızca buketin olduğu üst bölüm gösterilir */
+#stage{position:fixed;inset:0;z-index:1;background:#050505;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
+body.playing #stage{opacity:1;visibility:visible}
+#frame{position:absolute;overflow:hidden;transition:left 1.4s ease,top 1.4s ease,width 1.4s ease,height 1.4s ease,opacity 1.4s ease;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 2%,#000 95%,transparent),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,transparent,#000 2%,#000 95%,transparent),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+#vid{position:absolute;left:0;top:0;width:100%;height:161.6162%;display:block;background:#050505}
+body.done.dim #frame{opacity:.16}
+canvas{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none}
+
+#intro{position:fixed;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));cursor:pointer;transition:opacity .7s ease,visibility .7s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro:focus-visible{outline:2px solid var(--pink);outline-offset:-8px}
+#intro h1{margin:0;font-weight:500}
+.l1{display:block;font-size:clamp(28px,5.4vw,54px);line-height:1.08}
+.l2{display:block;margin-top:.12em;font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(60px,12vw,120px);line-height:1.05;color:var(--pink);text-shadow:0 0 30px rgba(243,110,165,.45)}
+.from{margin:22px 0 0;font-style:italic;font-size:clamp(20px,2.8vw,28px);color:var(--mut)}
+.tap{display:inline-flex;align-items:center;gap:12px;margin:46px 0 0;padding:12px 24px;border:1px solid var(--line);border-radius:999px;background:rgba(245,168,197,.08);font-size:17px;color:#fff;animation:glow 2.4s ease-in-out infinite}
+.tap i{width:10px;height:10px;border-radius:50%;background:var(--pink);animation:ping 2.4s ease-out infinite}
+.load{margin:14px 0 0;min-height:1.5em;font-size:15px;color:var(--mut)}
+@keyframes glow{50%{background:rgba(245,168,197,.18);box-shadow:0 0 26px rgba(245,120,170,.35)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(245,168,197,.7)}70%,100%{box-shadow:0 0 0 14px rgba(245,168,197,0)}}
+
+/* son ekran: konumu ve boyutu betik verir */
+#fin{position:fixed;z-index:3;left:0;top:0;width:100%;height:100%;container-type:inline-size;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity 1.6s ease .3s,transform 1.6s ease .3s,visibility 1.6s .3s}
+#fin.on{opacity:1;visibility:visible;transform:none}
+#card{width:100%}
+#sa{position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none}
+#fin .k{margin:0;font-family:"Great Vibes",cursive;font-size:clamp(36px,15cqi,80px);line-height:1.05;color:var(--pink);text-shadow:0 0 24px rgba(243,110,165,.4)}
+#fin h2{margin:6px 0 0;font-weight:600;font-size:clamp(26px,8.5cqi,48px);line-height:1.1}
+#fin .msg{margin:10px auto 0;max-width:34ch;font-style:italic;font-size:clamp(17px,4.6cqi,21px);color:var(--mut);line-height:1.4}
+#fin .sig{margin:6px 0 0;font-family:"Great Vibes",cursive;font-size:clamp(28px,9cqi,44px);color:#fff}
+#again{margin-top:14px;min-height:44px;padding:8px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(245,168,197,.1);color:var(--ink);font:500 17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#again:hover{background:rgba(245,168,197,.2)}
+#again:focus-visible,#snd:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(20,6,14,.55);color:var(--ink);cursor:pointer;display:none;place-items:center;padding:0}
+body.playing #snd{display:grid}
+#snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#snd .off{display:none}#snd.muted .on{display:none}#snd.muted .off{display:inline}
+@media (prefers-reduced-motion:reduce){.hrt,.tap,.tap i{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><video id="vid" muted playsinline webkit-playsinline preload="auto" aria-label="Mavi bir kelebeğin uçup pembe ambalajlı zambak ve gül buketini oluşturduğu video"></video></div></div>
+<canvas id="cv" aria-hidden="true"></canvas>
+<i id="sa" aria-hidden="true"></i>
+
+<section id="intro" role="button" tabindex="0" aria-label="Sürprizi başlat">
+  <div>
+    <h1><span class="l1">Doğum Gününüz Kutlu Olsun</span><span class="l2">Ceyda Hanım<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.1 4 6.2 4c2.4 0 4 1.4 5.8 3.4C13.8 5.4 15.4 4 17.8 4 21.9 4 23.7 8.4 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span></h1>
+    <p class="from">Cano'nuzdan size bir sürpriz var</p>
+    <p class="tap"><i></i>Başlamak için ekrana tıkla</p>
+    <p class="load" id="load" aria-live="polite">Sürpriz hazırlanıyor…</p>
+  </div>
+</section>
+
+<section id="fin" aria-live="polite">
+  <div id="card">
+    <p class="k">İyi ki doğdunuz</p>
+    <h2>Ceyda Hanım<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.1 4 6.2 4c2.4 0 4 1.4 5.8 3.4C13.8 5.4 15.4 4 17.8 4 21.9 4 23.7 8.4 22 11.7 19.5 16.4 12 21 12 21z"/></svg></h2>
+    <p class="msg">Yeni yaşınız sağlık, huzur ve mutlulukla dolsun. Bu çiçekler sizin için.</p>
+    <p class="sig">Sevgiyle, Cano</p>
+    <button id="again" type="button">Tekrar izle</button>
+  </div>
+</section>
+
+<button id="snd" type="button" aria-label="Sesi kapat">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),frame=$('frame'),intro=$('intro'),fin=$('fin'),card=$('card'),snd=$('snd'),load=$('load'),cv=$('cv'),ctx=cv.getContext('2d'),body=document.body;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A=720/792; /* videonun 720x1280 karesinden yalnızca üstteki 792 piksellik buket bölümü */
+let W=0,H=0,dpr=1,hx=0,ready=false,want=false,started=false,ended=false,song=false;
+
+/* düzen: oynarken buket ortada; bitince yatayda sola, dikeyde yukarı kayar ve mesaj yanına/altına gelir */
+const fit=(w,h)=>w/h>A?{w:h*A,h:h}:{w:w,h:w/A};
+const place=(el,b)=>{el.style.left=b.x+'px';el.style.top=b.y+'px';el.style.width=b.w+'px';el.style.height=b.h+'px'};
+function layout(){
+  const w=innerWidth,h=innerHeight;
+  dpr=Math.min(window.devicePixelRatio||1,2);W=cv.width=Math.round(w*dpr);H=cv.height=Math.round(h*dpr);
+  const sa=getComputedStyle($('sa')),st=parseFloat(sa.paddingTop)||0,sb=parseFloat(sa.paddingBottom)||0,ah=h-st-sb;
+  const p=fit(w,ah),play={x:(w-p.w)/2,y:st+(ah-p.h)/2,w:p.w,h:p.h};
+  let end=play,msg={x:0,y:0,w:w,h:h},dim=true;
+  if(w>=h*1.05){
+    const mw=Math.min(520,Math.max(320,w*.38)),e=fit(w-mw,ah*.94);
+    if(e.w>=p.w*.6){dim=false;end={x:(w-mw-e.w)/2+8,y:st+(ah-e.h)/2,w:e.w,h:e.h};msg={x:w-mw,y:0,w:mw,h:h}}
+  }else{
+    fin.style.width=w+'px';
+    const mh=card.offsetHeight+40+sb,e=fit(w,h-mh-st-8);
+    if(e.w>=p.w*.6){dim=false;end={x:(w-e.w)/2,y:st+Math.max(8,(h-mh-st-e.h)/2),w:e.w,h:e.h};msg={x:0,y:h-mh,w:w,h:mh}}
+  }
+  place(frame,ended?end:play);place(fin,msg);
+  body.classList.toggle('dim',dim);hx=dim?0:msg.x;
+}
+
+/* videoyu indir (ilerleme göstererek) */
+async function fetchVideo(){
+  try{
+    const r=await fetch('buket.mp4');if(!r.ok||!r.body)throw new Error('stream');
+    const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+      load.textContent=(want?'Birazdan başlıyor… ':'Sürpriz hazırlanıyor… ')+(total?'%'+Math.floor(got/total*100):(got/1048576).toFixed(1)+' MB')}
+    vid.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+  }catch(e){vid.src='buket.mp4'}
+  vid.load();ready=true;load.textContent='';
+  if(want)go();
+}
+
+/* müzik kutusu: İyi ki doğdun melodisi */
+const NT={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const SONG=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+let ac=null,out=null,muted=false;
+function unlock(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+}
+function tone(f,t,d){for(const[m,v]of[[1,.3],[2,.09],[3,.035]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.9,d*1.6));o.connect(g);g.connect(out);o.start(t);o.stop(t+Math.max(1,d*1.7))}}
+function music(){
+  try{if(!ac)return;ac.resume();if(out)out.disconnect();out=ac.createGain();out.gain.value=muted?0:.5;out.connect(ac.destination);
+    let t=ac.currentTime+.4;const beat=.54;for(const[n,b]of SONG){tone(NT[n],t,b*beat);t+=b*beat}}catch(e){}
+}
+
+/* akış */
+function go(){
+  if(started)return;started=true;ended=false;song=true;
+  intro.classList.add('gone');body.classList.add('playing');
+  try{vid.currentTime=0}catch(e){}
+  const p=vid.play();
+  if(p&&p.catch)p.catch(()=>{started=false;want=false;intro.classList.remove('gone');body.classList.remove('playing')});
+}
+function begin(){if(started)return;unlock();want=true;if(ready)go();else load.textContent='Birazdan başlıyor…'}
+vid.addEventListener('playing',()=>{if(song){song=false;music()}});
+vid.addEventListener('ended',()=>{ended=true;body.classList.add('done');layout();fin.classList.add('on')});
+intro.addEventListener('click',begin);
+intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}});
+$('again').addEventListener('click',()=>{unlock();fin.classList.remove('on');body.classList.remove('done');ended=false;layout();song=true;try{vid.currentTime=0}catch(e){}vid.play().catch(()=>{})});
+snd.addEventListener('click',()=>{muted=!muted;snd.classList.toggle('muted',muted);snd.setAttribute('aria-label',muted?'Sesi aç':'Sesi kapat');if(out&&ac)out.gain.setValueAtTime(muted?0:.5,ac.currentTime)});
+addEventListener('resize',layout);
+
+/* süzülen kalpler: girişte ve sonda */
+const hearts=[];let last=performance.now();
+function heartPath(x,y,r){ctx.beginPath();ctx.moveTo(x,y+r*.9);ctx.bezierCurveTo(x-r*1.6,y-r*.1,x-r*.6,y-r*1.3,x,y-r*.4);ctx.bezierCurveTo(x+r*.6,y-r*1.3,x+r*1.6,y-r*.1,x,y+r*.9)}
+function frameLoop(now){
+  requestAnimationFrame(frameLoop);
+  const dt=Math.min(.05,(now-last)/1000);last=now;ctx.clearRect(0,0,W,H);
+  const on=!reduce&&(!started||ended),rate=started?1.4:2.2,x0=started?hx*dpr:0;
+  if(on&&Math.random()<rate*dt)hearts.push({x:x0+Math.random()*(W-x0),y:H+30*dpr,r:(5+Math.random()*9)*dpr,v:(18+Math.random()*30)*dpr,ph:Math.random()*6,a:(.25+Math.random()*.55)*(started?.6:1)});
+  for(let k=hearts.length-1;k>=0;k--){const h=hearts[k];h.y-=h.v*dt;h.ph+=dt;if(h.y<-40*dpr){hearts.splice(k,1);continue}
+    ctx.globalAlpha=h.a*Math.max(0,Math.min(1,h.y/(H*.35)));ctx.fillStyle='#ff6f9c';heartPath(h.x+Math.sin(h.ph*1.3)*12*dpr,h.y,h.r);ctx.fill()}
+  ctx.globalAlpha=1;
+}
+layout();intro.focus({preventScroll:true});requestAnimationFrame(frameLoop);fetchVideo();
+if(document.fonts)document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>
