@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Doğum Gününüz Kutlu Olsun Ceyda Hanım</title>
-<meta name="claude:search" content="Bir doğum günü sürpriz sayfası. Karşılama ekranına dokununca, mavi bir kelebeğin uçup pembe ambalajlı zambak ve gül buketini oluşturduğu bir video müzik kutusu melodisiyle oynar. Video bitince kutlama mesajı ve tekrar izle düğmesi çıkar. Animasyonlu dijital doğum günü kartı.">
+<meta name="claude:search" content="Bir doğum günü sürpriz sayfası. Karşılama ekranına dokununca arka planda bir şarkı çalmaya başlar ve mavi bir kelebeğin uçup pembe ambalajlı zambak ve gül buketini oluşturduğu bir video oynar. Video bitince kutlama mesajı ve tekrar izle düğmesi çıkar. Animasyonlu dijital doğum günü kartı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -60,6 +60,7 @@ body.playing #snd{display:grid}
 </head>
 <body>
 <div id="stage"><div id="frame"><video id="vid" muted playsinline webkit-playsinline preload="auto" aria-label="Mavi bir kelebeğin uçup pembe ambalajlı zambak ve gül buketini oluşturduğu video"></video></div></div>
+<audio id="bgm" src="muzik.mp3" preload="auto" loop></audio>
 <canvas id="cv" aria-hidden="true"></canvas>
 <i id="sa" aria-hidden="true"></i>
 
@@ -92,7 +93,7 @@ const $=id=>document.getElementById(id);
 const vid=$('vid'),frame=$('frame'),intro=$('intro'),fin=$('fin'),card=$('card'),snd=$('snd'),load=$('load'),cv=$('cv'),ctx=cv.getContext('2d'),body=document.body;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const A=720/792; /* videonun 720x1280 karesinden yalnızca üstteki 792 piksellik buket bölümü */
-let W=0,H=0,dpr=1,hx=0,ready=false,want=false,started=false,ended=false,song=false;
+let W=0,H=0,dpr=1,hx=0,ready=false,want=false,started=false,ended=false;
 
 /* düzen: oynarken buket ortada; bitince yatayda sola, dikeyde yukarı kayar ve mesaj yanına/altına gelir */
 const fit=(w,h)=>w/h>A?{w:h*A,h:h}:{w:w,h:w/A};
@@ -128,35 +129,30 @@ async function fetchVideo(){
   if(want)go();
 }
 
-/* müzik kutusu: İyi ki doğdun melodisi */
-const NT={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
-const SONG=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
-let ac=null,out=null,muted=false;
-function unlock(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+/* arka plan şarkısı (dosya şarkının 30. saniyesinden başlıyor); dokunuşla başlar, yavaşça açılır ve döngüde çalar */
+const bgm=$('bgm');let muted=false,songOn=false,fadeT=0;
+function startSong(){
+  songOn=true;bgm.muted=muted;if(!bgm.paused)return;
+  try{bgm.volume=0}catch(e){}
+  const p=bgm.play();if(p&&p.catch)p.catch(()=>{});
+  clearInterval(fadeT);let v=0;fadeT=setInterval(()=>{v=Math.min(.9,v+.045);try{bgm.volume=v}catch(e){}if(v>=.9)clearInterval(fadeT)},100);
 }
-function tone(f,t,d){for(const[m,v]of[[1,.3],[2,.09],[3,.035]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.9,d*1.6));o.connect(g);g.connect(out);o.start(t);o.stop(t+Math.max(1,d*1.7))}}
-function music(){
-  try{if(!ac)return;ac.resume();if(out)out.disconnect();out=ac.createGain();out.gain.value=muted?0:.5;out.connect(ac.destination);
-    let t=ac.currentTime+.4;const beat=.54;for(const[n,b]of SONG){tone(NT[n],t,b*beat);t+=b*beat}}catch(e){}
-}
+document.addEventListener('visibilitychange',()=>{if(!songOn)return;if(document.hidden)bgm.pause();else if(!muted)bgm.play().catch(()=>{})});
 
 /* akış */
 function go(){
-  if(started)return;started=true;ended=false;song=true;
+  if(started)return;started=true;ended=false;
   intro.classList.add('gone');body.classList.add('playing');
   try{vid.currentTime=0}catch(e){}
   const p=vid.play();
   if(p&&p.catch)p.catch(()=>{started=false;want=false;intro.classList.remove('gone');body.classList.remove('playing')});
 }
-function begin(){if(started)return;unlock();want=true;if(ready)go();else load.textContent='Birazdan başlıyor…'}
-vid.addEventListener('playing',()=>{if(song){song=false;music()}});
+function begin(){if(started)return;startSong();want=true;if(ready)go();else load.textContent='Birazdan başlıyor…'}
 vid.addEventListener('ended',()=>{ended=true;body.classList.add('done');layout();fin.classList.add('on')});
 intro.addEventListener('click',begin);
 intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}});
-$('again').addEventListener('click',()=>{unlock();fin.classList.remove('on');body.classList.remove('done');ended=false;layout();song=true;try{vid.currentTime=0}catch(e){}vid.play().catch(()=>{})});
-snd.addEventListener('click',()=>{muted=!muted;snd.classList.toggle('muted',muted);snd.setAttribute('aria-label',muted?'Sesi aç':'Sesi kapat');if(out&&ac)out.gain.setValueAtTime(muted?0:.5,ac.currentTime)});
+$('again').addEventListener('click',()=>{if(!muted)startSong();fin.classList.remove('on');body.classList.remove('done');ended=false;layout();try{vid.currentTime=0}catch(e){}vid.play().catch(()=>{})});
+snd.addEventListener('click',()=>{muted=!muted;snd.classList.toggle('muted',muted);snd.setAttribute('aria-label',muted?'Sesi aç':'Sesi kapat');bgm.muted=muted;if(!muted&&bgm.paused)startSong()});
 addEventListener('resize',layout);
 
 /* süzülen kalpler: girişte ve sonda */
